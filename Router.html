@@ -1,0 +1,154 @@
+<script>
+/**
+ * SPA Router (hash-based) + google.script.run Promise 래퍼
+ */
+const App = (() => {
+  let config = {};
+  let currentRoute = '/';
+
+  // ---- google.script.run Promise 래퍼 ----
+  function serverCall(fn, ...args) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(reject)
+        [fn](...args);
+    });
+  }
+
+  // 범용 API 호출
+  function api(method, params) {
+    return serverCall('apiRouter', method, params);
+  }
+
+  // ---- UI 헬퍼 ----
+  function showSpinner() { document.querySelector('.spinner-overlay').classList.add('active'); }
+  function hideSpinner() { document.querySelector('.spinner-overlay').classList.remove('active'); }
+
+  function toast(message, durationMs = 3000) {
+    const container = document.querySelector('.toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), durationMs);
+  }
+
+  // ---- 테마 ----
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    document.getElementById('themeToggleBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+  }
+
+  // ---- 라우팅 ----
+  function getRoute() {
+    const hash = location.hash.replace('#', '') || '/';
+    return hash;
+  }
+
+  function navigate(path) {
+    location.hash = '#' + path;
+  }
+
+  function renderRoute() {
+    const route = getRoute();
+    currentRoute = route;
+    const routeConfig = config.routes[route] || config.routes['/'];
+    const componentName = routeConfig.component;
+    const contentEl = document.getElementById('app-content');
+
+    // 페이지 컴포넌트 렌더링
+    const renderer = pageComponents[componentName];
+    if (renderer) {
+      contentEl.innerHTML = renderer();
+    } else {
+      contentEl.innerHTML = `<div class="card"><div class="card__title">404</div><p>페이지를 찾을 수 없습니다.</p></div>`;
+    }
+
+    // 사이드바 활성 표시
+    document.querySelectorAll('.sidebar__item').forEach(el => {
+      el.classList.toggle('active', el.dataset.route === route);
+    });
+  }
+
+  // ---- 사이드바 ----
+  function buildSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.innerHTML = '';
+    (config.sidebarMenu || Object.keys(config.routes)).forEach(path => {
+      const r = config.routes[path];
+      if (!r) return;
+      const item = document.createElement('div');
+      item.className = 'sidebar__item' + (path === currentRoute ? ' active' : '');
+      item.dataset.route = path;
+      item.innerHTML = `<span class="sidebar__icon">${r.icon}</span><span>${r.title}</span>`;
+      item.onclick = () => { navigate(path); closeSidebar(); };
+      sidebar.appendChild(item);
+    });
+  }
+
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+  function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); }
+
+  // ---- 페이지 컴포넌트 ----
+  const pageComponents = {
+    home: () => `
+      <div class="card">
+        <div class="card__title">🏠 홈</div>
+        <p>GAS Web App Framework에 오신 것을 환영합니다!</p>
+        <p>왼쪽 사이드바에서 페이지를 탐색하세요.</p>
+      </div>`,
+    dashboard: () => `
+      <div class="card">
+        <div class="card__title">📊 대시보드</div>
+        <p>여기에 차트나 데이터 테이블을 추가하세요.</p>
+        <button onclick="App.testApi()">API 테스트</button>
+      </div>`,
+    settings: () => `
+      <div class="card">
+        <div class="card__title">⚙️ 설정</div>
+        <p>테마: <button onclick="App.toggleTheme()">테마 전환</button></p>
+      </div>`,
+  };
+
+  // ---- API 테스트 ----
+  async function testApi() {
+    showSpinner();
+    try {
+      const result = await api('getData', {});
+      toast(result.message || 'API 성공');
+    } catch (err) {
+      toast('❌ ' + err.message);
+    } finally {
+      hideSpinner();
+    }
+  }
+
+  // ---- Init ----
+  async function init() {
+    try {
+      config = await serverCall('getAppConfig');
+    } catch (e) {
+      config = { routes: { '/': { title: '홈', icon: '🏠', component: 'home' } }, sidebarMenu: ['/'] };
+    }
+    document.getElementById('appTitle').textContent = config.title || 'GAS Web App';
+    initTheme();
+    buildSidebar();
+    renderRoute();
+    window.addEventListener('hashchange', renderRoute);
+  }
+
+  return { init, navigate, toggleTheme, toast, showSpinner, hideSpinner, api, testApi, serverCall, toggleSidebar };
+})();
+
+document.addEventListener('DOMContentLoaded', App.init);
+</script>

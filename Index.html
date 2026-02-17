@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <button class="navbar__hamburger" onclick="App.toggleSidebar()">☰</button>
+    <div class="navbar__title" id="appTitle">GAS Web App</div>
+    <div class="navbar__actions">
+      <button id="themeToggleBtn" onclick="App.toggleTheme()" title="테마 전환">🌙</button>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <!-- Content -->
+  <main class="content" id="app-content"></main>
+
+  <!-- Loading Spinner -->
+  <div class="spinner-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container"></div>
+
+  <?!= include('Router'); ?>
+</body>
+</html>

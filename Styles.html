@@ -1,0 +1,153 @@
+<style>
+/* ========== CSS Variables & Themes ========== */
+:root {
+  --primary: #4285f4;
+  --primary-dark: #1a73e8;
+  --bg: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --text: #202124;
+  --text-secondary: #5f6368;
+  --border: #dadce0;
+  --sidebar-width: 240px;
+  --navbar-height: 56px;
+  --shadow: 0 1px 3px rgba(0,0,0,.12);
+  --radius: 8px;
+  --toast-bg: #323232;
+  --toast-text: #fff;
+}
+
+[data-theme="dark"] {
+  --primary: #8ab4f8;
+  --primary-dark: #669df6;
+  --bg: #1e1e1e;
+  --bg-secondary: #2d2d2d;
+  --text: #e8eaed;
+  --text-secondary: #9aa0a6;
+  --border: #3c4043;
+  --shadow: 0 1px 3px rgba(0,0,0,.4);
+  --toast-bg: #e8eaed;
+  --toast-text: #202124;
+}
+
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: var(--primary); text-decoration: none; }
+
+/* ========== Navbar ========== */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--navbar-height);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 16px;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.navbar__hamburger {
+  display: none; background: none; border: none;
+  font-size: 24px; cursor: pointer; color: var(--text); margin-right: 12px;
+}
+.navbar__title { font-size: 18px; font-weight: 500; flex: 1; }
+.navbar__actions { display: flex; gap: 8px; align-items: center; }
+.navbar__actions button {
+  background: none; border: none; cursor: pointer;
+  font-size: 20px; padding: 6px 10px; border-radius: var(--radius);
+  color: var(--text);
+}
+.navbar__actions button:hover { background: var(--bg-secondary); }
+
+/* ========== Sidebar ========== */
+.sidebar {
+  position: fixed; top: var(--navbar-height); left: 0; bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  padding: 12px 0;
+  overflow-y: auto;
+  transition: transform .25s ease;
+  z-index: 90;
+}
+.sidebar__item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.sidebar__item:hover { background: var(--border); }
+.sidebar__item.active { color: var(--primary); font-weight: 500; background: rgba(66,133,244,.08); }
+.sidebar__icon { font-size: 18px; }
+
+/* ========== Content ========== */
+.content {
+  margin-top: var(--navbar-height);
+  margin-left: var(--sidebar-width);
+  padding: 24px;
+  min-height: calc(100vh - var(--navbar-height));
+  transition: margin-left .25s ease;
+}
+
+/* ========== Loading Spinner ========== */
+.spinner-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.3);
+  z-index: 200;
+  justify-content: center; align-items: center;
+}
+.spinner-overlay.active { display: flex; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 4px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== Toast ========== */
+.toast-container {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.toast {
+  background: var(--toast-bg);
+  color: var(--toast-text);
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  animation: toastIn .3s ease, toastOut .3s ease 2.7s forwards;
+}
+@keyframes toastIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(-10px); } }
+
+/* ========== Cards ========== */
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card__title { font-size: 16px; font-weight: 500; margin-bottom: 12px; }
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .navbar__hamburger { display: block; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .content { margin-left: 0; }
+}
+</style>
